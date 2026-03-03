@@ -1,0 +1,47 @@
+module ones_complement (
+    input  [3:0] A,
+    input  [3:0] B,
+    output [3:0] Y
+);
+
+    // Stage 1: sum = A + B
+    wire [3:0] sum;
+    wire c1, c2, c3, carry_out;
+
+    full_adder FA0 (A[0], B[0], 1'b0, sum[0], c1);
+    full_adder FA1 (A[1], B[1], c1,   sum[1], c2);
+    full_adder FA2 (A[2], B[2], c2,   sum[2], c3);
+    full_adder FA3 (A[3], B[3], c3,   sum[3], carry_out);
+
+    // Stage 2: Y = sum + carry_out   (end-around carry, applied once)
+    wire i1, i2, i3, i4;
+
+    full_adder EA0 (sum[0], 1'b0, carry_out, Y[0], i1);
+    full_adder EA1 (sum[1], 1'b0, i1,        Y[1], i2);
+    full_adder EA2 (sum[2], 1'b0, i2,        Y[2], i3);
+    full_adder EA3 (sum[3], 1'b0, i3,        Y[3], i4); // i4 ignored
+
+endmodule
+
+
+module twos_complement (
+    input  [7:0] X,
+    output [7:0] Y
+);
+
+    wire [7:0] inv;
+    assign inv = ~X;
+
+    wire c1, c2, c3, c4, c5, c6, c7, c8;
+
+    // Add 1 to inv using ripple carry (Cin=1 at bit 0)
+    full_adder FA0 (inv[0], 1'b0, 1'b1, Y[0], c1);
+    full_adder FA1 (inv[1], 1'b0, c1,   Y[1], c2);
+    full_adder FA2 (inv[2], 1'b0, c2,   Y[2], c3);
+    full_adder FA3 (inv[3], 1'b0, c3,   Y[3], c4);
+    full_adder FA4 (inv[4], 1'b0, c4,   Y[4], c5);
+    full_adder FA5 (inv[5], 1'b0, c5,   Y[5], c6);
+    full_adder FA6 (inv[6], 1'b0, c6,   Y[6], c7);
+    full_adder FA7 (inv[7], 1'b0, c7,   Y[7], c8); // c8 ignored
+
+endmodule
